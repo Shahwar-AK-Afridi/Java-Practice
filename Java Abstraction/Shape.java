@@ -24,8 +24,8 @@ public class Main{
         System.out.println(c1.getPerimeter());
         System.out.println(c1);
         
-        Point p1 = new Point(1, 1);
-        Point p2 = new Point(15, 20);
+        ImmutablePoint p1 = new ImmutablePoint(1, 1);
+        ImmutablePoint p2 = new ImmutablePoint(15, 20);
 
         c1.checkPoint(p1);
         c1.checkPoint(p2);
@@ -104,9 +104,9 @@ public class Main{
         Movable m2 = new Square(5, new Point(0, 0));
         m2.move(3, 4);
 
-        Circle c6 = new Circle(10, new Point(2, 3));
-        Circle c7 = new Circle(10, new Point(2, 3));
-        Circle c8 = new Circle(20, new Point(2, 3));
+        Circle c6 = new Circle(10, new ImmutablePoint(2, 3));
+        Circle c7 = new Circle(10, new ImmutablePoint(2, 3));
+        Circle c8 = new Circle(20, new ImmutablePoint(2, 3));
 
         System.out.println(c6 == c7);       // false
         System.out.println(c6.equals(c7));  // true
@@ -115,6 +115,22 @@ public class Main{
     
         System.out.println(c6.equals(c7));               // true
         System.out.println(c6.hashCode() == c7.hashCode()); // true
+
+        System.out.println("Printing Immutable Objects.");
+        ImmutablePoint p8 = new ImmutablePoint(2,3);
+
+        ImmutablePoint p9 = p8.move(5,6);
+
+        System.out.println(p8.getX());
+        System.out.println(p9.getX());
+        System.out.println(p8 == p9);
+
+        ShapePrinter printer = new ShapePrinter();
+
+        printer.printShapeDetails(c1);
+        printer.printShapeDetails(r1);
+        printer.printShapeDetails(s1);
+        
     }
     
 }
@@ -156,26 +172,26 @@ class Circle extends Shape implements Movable, Scalable{
 
     private double radius;
     private static final double PI = 3.14159;
-    private Point center;
+    private ImmutablePoint center;
 
     public Circle(double radius){
     
-        this(radius, new Point(0.0,0.0));    
+        this(radius, new ImmutablePoint(0.0,0.0));    
     }
 
     public Circle(double radius,double centerX, double centerY){
 
-        this(radius, new Point(centerX,centerY));
+        this(radius, new ImmutablePoint(centerX,centerY));
     }
-    public Circle(double radius, Point center){
+    public Circle(double radius, ImmutablePoint center){
 
         if(center != null){
 
-            this.center = new Point(center.getX(), center.getY());   
+            this.center = new ImmutablePoint(center.getX(), center.getY());   
         
         }else{
 
-            this.center = new Point(0.0,0.0);
+            this.center = new ImmutablePoint(0.0,0.0);
         }
         
         if(radius >= 0.0){
@@ -198,9 +214,9 @@ class Circle extends Shape implements Movable, Scalable{
         
     }
 
-    public Point getCenter(){
+    public ImmutablePoint getCenter(){
 
-        Point newCenter = new Point(this.center);  //Reusing copy constructor of point class.
+        ImmutablePoint newCenter = new ImmutablePoint(this.center);  //Reusing copy constructor of point class.
         return newCenter;
     }
 
@@ -236,7 +252,7 @@ class Circle extends Shape implements Movable, Scalable{
         return totalPerimeter;
     }
 
-    public void checkPoint(Point p){
+    public void checkPoint(ImmutablePoint p){
 
         if(p != null){
             
@@ -258,7 +274,7 @@ class Circle extends Shape implements Movable, Scalable{
     }
     }
 
-    public boolean containsPoint(Point p){
+    public boolean containsPoint(ImmutablePoint p){
 
         if(p != null){
 
@@ -356,24 +372,13 @@ class Circle extends Shape implements Movable, Scalable{
         if(factor > 0){
 
             this.radius *=  factor;
-            System.out.println("Circle scaled by factor: "+factor);
-        
-        }else{
-
-            System.out.println("Warning! Scale must be greater than 0");
         }
         
     }
 
     @Override
-    public void move(double dx, double dy){
-
-        double oldDx = this.center.getX();
-        this.center.setX(oldDx+dx);
-
-        double oldDy = this.center.getY();
-        this.center.setY(oldDy+dy);
-        
+    public void move(double dx, double dy) {
+        this.center = this.center.move(dx, dy);
     }
 
     @Override
@@ -583,10 +588,122 @@ class Point{
     }
 }
 
+final class ImmutablePoint{
+
+    private final double x;
+    private final double y;
+
+    public ImmutablePoint(double x, double y){
+
+        this.x = x;
+        this.y = y;
+    }
+    
+    public ImmutablePoint(ImmutablePoint other){
+
+        this(other.x, other.y);
+    }
+
+    public double getX(){
+
+        return this.x;
+    }
+
+    public double getY(){
+
+        return this.y;
+    }
+
+    public ImmutablePoint move(double dx, double dy){
+
+        double newDx = this.x + dx;
+        double newDy = this.y + dy;
+
+        return new ImmutablePoint(newDx,newDy);
+    }
+}
+
+//Demonstrating Coupling
+class ShapePrinter{
+
+    public ShapePrinter(){
+        
+    }
+
+    public void printArea(Shape shape){
+
+        System.out.println("Area:"+shape.getArea());
+        
+    }
+
+    public void printShapeDetails(Shape shape){
+
+        System.out.println("Area: "+ shape.getArea());
+        System.out.println("Perimeter: "+ shape.getPerimeter());
+    }
+    
+}
+
 interface Movable {
     void move(double dx, double dy);
 }
 
 interface Scalable {
     void scale(double factor);
+}
+
+
+class ShapeManager {
+
+    private ArrayList<Shape> allShapes;
+
+    public ShapeManager() {
+        allShapes = new ArrayList<>();
+    }
+
+    public ArrayList<Shape> getAllShapes() {
+        return new ArrayList<>(this.allShapes);
+    }
+
+    public void addShape(Shape newShape) {
+        if (newShape != null) {
+            this.allShapes.add(newShape);
+        }
+    }
+
+    public void removeShape(Shape oldShape) {
+        this.allShapes.remove(oldShape);
+    }
+
+    public double getTotalArea() {
+        double totalAreaSoFar = 0.0;
+
+        for (Shape obj : this.allShapes) {
+            totalAreaSoFar += obj.getArea();
+        }
+
+        return totalAreaSoFar;
+    }
+
+    public Shape getLargestShape() {
+        double largestAreaSoFar = 0.0;
+        Shape largestShape = null;
+
+        for (Shape obj : this.allShapes) {
+            if (largestShape == null ||
+                largestAreaSoFar < obj.getArea()) {
+
+                largestAreaSoFar = obj.getArea();
+                largestShape = obj;
+            }
+        }
+
+        return largestShape;
+    }
+
+    public void scaleAll(double factor) {
+        for (Shape obj : this.allShapes) {
+            obj.scale(factor);
+        }
+    }
 }
