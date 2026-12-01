@@ -19,9 +19,11 @@ public class Main{
         System.out.println("Area: "+c1.calculateArea());
         System.out.println("Perimeter: "+c1.calculatePerimeter());
 
-        Triangle t1 = new Triangle(5,10,12);
+        Triangle t1 = new Triangle(5,10,12, 60,60,60);
         System.out.println("Area: "+t1.calculateArea());
         System.out.println("Perimeter: "+t1.calculatePerimeter());
+        System.out.println("Is Equilateral: "+t1.isEquilateral());
+    
         
     }
     
@@ -35,6 +37,11 @@ abstract class Shape{
     public Shape(){
 
         
+    }
+
+    public boolean is3D(){
+
+        return false;
     }
     
 }
@@ -63,6 +70,8 @@ class Circle extends Shape{
         return sumOfAllSides;
         
     }
+
+    
 }
 
 class Triangle extends Shape{
@@ -70,13 +79,49 @@ class Triangle extends Shape{
     private double sideA;
     private double sideB;
     private double sideC;
+    private List<Double> angles;
     
-    public Triangle(double sideA, double sideB, double sideC){
+    public Triangle(double sideA, double sideB, double sideC, double angleA, double angleB, double angleC){
 
         this.sideA = sideA;
         this.sideB = sideB;
         this.sideC = sideC;
+        this.angles = new ArrayList<>(Arrays.asList(angleA, angleB, angleC));
     
+    }
+
+    public boolean isValidTriangle() {
+        if (angles.size() != 3) {
+            return false;
+        }
+
+        double angleSum = 0;
+        for (double angle : angles) {
+            if (angle <= 0) {
+                return false; // Every angle must be positive
+            }
+            angleSum += angle;
+        }
+
+        boolean validAngles = (angleSum == 180.0);
+        boolean validSides = (sideA > 0 && sideB > 0 && sideC > 0)
+                && (sideA + sideB > sideC)
+                && (sideA + sideC > sideB)
+                && (sideB + sideC > sideA);
+
+        return validAngles && validSides;
+    }
+
+    public boolean isEquilateral(){
+
+        if(this.sideA == this.sideB && this.sideA == this.sideC){
+
+            return true;
+            
+        }else{
+
+            return false;
+        }
     }
 
     @Override
@@ -89,5 +134,32 @@ class Triangle extends Shape{
     @Override
     public double calculatePerimeter() {
         return this.sideA + this.sideB + this.sideC;
+    }
+}
+
+class Sphere extends Shape {
+
+    private static final double PI = 3.142;
+    private double radius;
+
+    public Sphere(double radius) {
+        this.radius = radius;
+    }
+
+    @Override
+    public boolean is3D() {
+        return true;
+    }
+
+    @Override
+    public double calculateArea() {
+       
+        return 4 * PI * this.radius * this.radius;
+    }
+
+    @Override
+    public double calculatePerimeter() {
+        
+        return 0;
     }
 }
