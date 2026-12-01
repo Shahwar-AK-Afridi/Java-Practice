@@ -10,6 +10,7 @@ Write a Java program that creates a class hierarchy for employees of a company. 
 ->Write a Java program where the "Employee" class introduces a mentorship program for new hires.
 */
 import java.util.*;
+import java.time.LocalDate;
 public class Main{
 
     public static void main(String args[]){
@@ -25,6 +26,10 @@ public class Main{
         System.out.println(m1.generatePerformanceReport());
         m1.setPerformancePoints(5);
         System.out.println(m1.generatePerformanceReport());
+        
+        System.out.println(d1.generatePerformanceReport());
+        d1.setPerformancePoints(4);
+        System.out.println(d1.generatePerformanceReport());
 
         System.out.println(p1.manageProject("Main"));
         System.out.println(p1.manageProject("Car"));
@@ -32,6 +37,8 @@ public class Main{
         System.out.println(p1.manageProject("CLOCK"));
         System.out.println(p1.manageProject("Bike"));
         System.out.println(p1.manageProject("Yoyo"));
+
+        System.out.println("Bonus: "+m1.calculateBonus(d1));
         
     }
 }
@@ -186,48 +193,52 @@ class Manager extends Employee{
         MAX_PROJECTS = 5;
         
     }
-
+    
     public Manager(String name, String address, String jobTitle, double salary){
 
         super(name, address, jobTitle, salary);      
-        
+
     }
 
     public Manager(Manager other){
 
         super(other);
+        
     }
 
     public double calculateBonus(Employee other){
 
         if(other == null){
 
-            return;
+            return 0.0;
         }
 
         String rating = other.generatePerformanceReport();
-
+        double bonus = 0.0;
+        
         if(rating != null && rating.equals("Excellent")){
             
-            
+            bonus = other.getSalary() * 0.5;    
             
         }else if(rating != null && rating.equals("Good")){
 
-
+            bonus = other.getSalary() * 0.3;
             
         }else if(rating != null && rating.equals("Satisfactory")){
 
-
+            bonus = other.getSalary() * 0.1;
             
         }else if(rating != null && rating.equals("Bad")){
 
-
+            bonus = other.getSalary() * 0.05;
             
         }else{
             
-            
+            System.out.println("Invalid Data");
             
         }
+
+        return bonus;
     }
 
     @Override
@@ -264,19 +275,25 @@ class Developer extends Employee{
         MAX_PROJECTS = 3;
         
     }
-
+    
+    private int projectsCompleted;
     private String programmingLanguage;
+    private HashMap<String, LocalDate> pendingDeadlines;
     
     public Developer(String name, String address, String jobTitle, double salary, String programmingLanguage){
 
         super(name, address, jobTitle, salary);
         this.programmingLanguage = programmingLanguage;
+        this.projectsCompleted = 0;
+        this.pendingDeadlines = new HashMap<String, LocalDate>();
     }
 
     public Developer(Developer other){
 
         super(other);
         this.programmingLanguage = other.programmingLanguage;
+        this.projectsCompleted = other.projectsCompleted;
+        this.pendingDeadlines = new HashMap<>(other.pendingDeadlines);
     }
     
     @Override
@@ -312,7 +329,7 @@ class Developer extends Employee{
         
         }else{
             Developer other = (Developer) obj;
-            if(this.programmingLanguage.equals(other.programmingLanguage)){
+            if(this.programmingLanguage.equals(other.programmingLanguage) && this.projectsCompleted == other.projectsCompleted && this.pendingDeadlines.equals(other.pendingDeadlines)){
 
                 return true;
             
@@ -326,7 +343,7 @@ class Developer extends Employee{
     @Override
     public int hashCode(){
             
-        int uniqueCode = super.hashCode() + Objects.hash(this.programmingLanguage);
+        int uniqueCode = super.hashCode() + Objects.hash(this.programmingLanguage,this.projectsCompleted, this.pendingDeadlines);
         return uniqueCode;
      
     }
@@ -338,6 +355,8 @@ class Developer extends Employee{
 
         return representation;
     }
+
+    
 }
 
 class Programmer extends Developer{
