@@ -23,7 +23,7 @@ public class Main{
         System.out.println(s1.getBalance());
         System.out.println(c1.getBalance());
 
-        s1.withDraw(500);
+        s1.withDraw(8600);
         c1.withDraw(500);
 
         System.out.println(s1.getBalance());
@@ -82,13 +82,22 @@ class SavingsAccount extends BankAccount{
 
         double newBalance = this.getBalance() + newAmount;
         this.setBalance(newBalance);
+
     }
 
     @Override
     public void withDraw(double deductAmount){
 
-        double newBalance = this.getBalance() - deductAmount;
-        this.setBalance(newBalance);
+        double currentBalance = this.getBalance();
+        if(currentBalance <= 100.0){
+
+            System.out.println("Sorry Low Balance");
+        
+        }else{
+            
+            double newBalance = this.getBalance() - deductAmount;
+            this.setBalance(newBalance);
+        }
     }
 }
 
