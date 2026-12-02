@@ -53,7 +53,16 @@ class Circle extends Shape{
     
     public Circle(double radius){
 
-        this.radius = radius;
+        if(radius < 0){
+
+            System.out.println("Invalid Radius");
+            this.radius = 0.0;
+            
+        }else{
+            
+            this.radius = radius;
+
+        }
     }
 
     @Override
@@ -127,8 +136,12 @@ class Triangle extends Shape{
     @Override
     public double calculateArea() {
         // Heron's formula using semi-perimeter (s)
-        double s = this.calculatePerimeter() / 2.0;
-        return Math.sqrt(s * (s - this.sideA) * (s - this.sideB) * (s - this.sideC));
+        if (!isValidTriangle()) {
+                System.out.println("Cannot calculate area: invalid triangle.");
+                return 0.0;
+            }
+            double s = this.calculatePerimeter() / 2.0;
+            return Math.sqrt(s * (s - this.sideA) * (s - this.sideB) * (s - this.sideC));
     }
 
     @Override
@@ -139,7 +152,7 @@ class Triangle extends Shape{
 
 class Sphere extends Shape {
 
-    private static final double PI = 3.142;
+    private static final double PI = Math.PI;
     private double radius;
 
     public Sphere(double radius) {
@@ -153,13 +166,13 @@ class Sphere extends Shape {
 
     @Override
     public double calculateArea() {
-       
+        // Surface area of a sphere: 4 * pi * r^2
         return 4 * PI * this.radius * this.radius;
     }
 
     @Override
     public double calculatePerimeter() {
-        
+        // 3D shapes do not have a standard perimeter (returns circumference of great circle or 0)
         return 0;
     }
 }
