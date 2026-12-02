@@ -16,6 +16,19 @@ public class Main{
 
         SavingsAccount s1 = new SavingsAccount();
         CurrentAccount c1 = new CurrentAccount();
+
+        s1.deposit(9000);
+        c1.deposit(4000);
+
+        System.out.println(s1.getBalance());
+        System.out.println(c1.getBalance());
+
+        s1.withDraw(500);
+        c1.withDraw(500);
+
+        System.out.println(s1.getBalance());
+        System.out.println(c1.getBalance());
+        
     }
 }
 
@@ -23,8 +36,8 @@ abstract class BankAccount{
 
     private double balance;
 
-   //public abstract void deposit();
-   //public abstract void withdraw();
+    public abstract void deposit(double newAmount);
+    public abstract void withDraw(double deductAmount);
     
     public BankAccount(){
 
@@ -36,6 +49,7 @@ abstract class BankAccount{
 
         //Constructor Chaining
         this();
+        this.balance = other.balance;
         
     }
 
@@ -44,15 +58,11 @@ abstract class BankAccount{
         return this.balance;
     }
 
-    public void deposit(double newAmount){
+    public void setBalance(double deductAmount){
 
-        this.balance += newAmount;
+        this.balance = deductAmount;
     }
 
-    public void withDraw(double deductAmount){
-
-        this.balance -= deductAmount;
-    }
 }
 
 class SavingsAccount extends BankAccount{
@@ -65,6 +75,20 @@ class SavingsAccount extends BankAccount{
     public SavingsAccount(SavingsAccount other){
 
          super(other);   
+    }
+
+    @Override
+    public void deposit(double newAmount){
+
+        double newBalance = this.getBalance() + newAmount;
+        this.setBalance(newBalance);
+    }
+
+    @Override
+    public void withDraw(double deductAmount){
+
+        double newBalance = this.getBalance() - deductAmount;
+        this.setBalance(newBalance);
     }
 }
 
@@ -79,5 +103,19 @@ class CurrentAccount extends BankAccount{
     public CurrentAccount(CurrentAccount other){
 
         super(other);
+    }
+
+    @Override
+    public void deposit(double newAmount){
+
+        double newBalance = this.getBalance() + newAmount;
+        this.setBalance(newBalance);
+    }
+
+    @Override
+    public void withDraw(double deductAmount){
+
+        double newBalance = this.getBalance() - deductAmount;
+        this.setBalance(newBalance);
     }
 }
