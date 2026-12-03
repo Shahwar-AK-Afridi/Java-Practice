@@ -23,8 +23,8 @@ public class Main{
         System.out.println(s1.getBalance());
         System.out.println(c1.getBalance());
 
-        s1.withDraw(8600);
-        c1.withDraw(500);
+        s1.withDraw(8950);
+        c1.withDraw(9001);
 
         System.out.println(s1.getBalance());
         System.out.println(c1.getBalance());
@@ -63,6 +63,12 @@ abstract class BankAccount{
         this.balance = deductAmount;
     }
 
+    public String generateMonthlyStatement(){
+
+
+        return "acv";
+    }
+
 }
 
 class SavingsAccount extends BankAccount{
@@ -80,6 +86,12 @@ class SavingsAccount extends BankAccount{
     @Override
     public void deposit(double newAmount){
 
+        if(newAmount < 0){
+
+            System.out.println("Invalid Amount");
+            return;
+        }
+
         double newBalance = this.getBalance() + newAmount;
         this.setBalance(newBalance);
 
@@ -88,20 +100,34 @@ class SavingsAccount extends BankAccount{
     @Override
     public void withDraw(double deductAmount){
 
-        double currentBalance = this.getBalance();
-        if(currentBalance <= 100.0){
+        if(deductAmount < 0){
+
+            System.out.println("Invalid Amount");
+            return;
+        }
+
+        double diffAmount = this.getBalance() - deductAmount;
+
+        if(diffAmount < 0){
+
+            System.out.println("Low Balance");
+            return;
+        }
+
+        if(diffAmount < 100.0){
 
             System.out.println("Sorry Low Balance");
         
         }else{
             
-            double newBalance = this.getBalance() - deductAmount;
-            this.setBalance(newBalance);
+            this.setBalance(diffAmount);
         }
     }
 }
 
 class CurrentAccount extends BankAccount{
+
+    public static final double OVERDRAFT_LIMIT = 5000;
 
     public CurrentAccount(){
 
@@ -117,6 +143,12 @@ class CurrentAccount extends BankAccount{
     @Override
     public void deposit(double newAmount){
 
+        if(newAmount < 0){
+
+            System.out.println("Invalid Amount");
+            return;
+        }
+
         double newBalance = this.getBalance() + newAmount;
         this.setBalance(newBalance);
     }
@@ -124,7 +156,23 @@ class CurrentAccount extends BankAccount{
     @Override
     public void withDraw(double deductAmount){
 
-        double newBalance = this.getBalance() - deductAmount;
-        this.setBalance(newBalance);
+        if(deductAmount < 0){
+
+            System.out.println("Invalid Amount");
+            return;
+        }
+
+        double diffAmount = this.getBalance() - deductAmount;
+
+        if(diffAmount < -CurrentAccount.OVERDRAFT_LIMIT){
+
+            System.out.println("Low Limit Exceeds Overdraft Limit");
+            return;
+            
+        }else{
+
+            this.setBalance(diffAmount);
+        
+        }
     }
 }
