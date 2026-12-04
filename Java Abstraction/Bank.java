@@ -9,7 +9,7 @@
 
 ->Write a Java program where the "SavingsAccount" subclass adds a method to calculate interest on the balance.
 */
-
+import java.util.*;
 public class Main{
 
     public static void main(String args[]){
@@ -35,6 +35,7 @@ public class Main{
 abstract class BankAccount{
 
     private double balance;
+    private ArrayList<Double> transactions;
 
     public abstract void deposit(double newAmount);
     public abstract void withDraw(double deductAmount);
@@ -42,6 +43,7 @@ abstract class BankAccount{
     public BankAccount(){
 
         this.balance = 0.0;
+        this.transactions = new ArrayList<Double>();
     }
     
     //Copy Constructor
@@ -59,6 +61,25 @@ abstract class BankAccount{
     public void setBalance(double deductAmount){
 
         this.balance = deductAmount;
+    }
+
+    public ArrayList getTransactions(){
+
+        return new ArrayList<>(this.transactions);
+    }
+
+    public void recordTransactions(double newTransaction){
+
+        if(newTransaction < 0){
+
+            System.out.println("Invalid Amount");
+            return;
+        
+        }else{
+            
+            this.transactions.add(newTransaction);
+        
+        }
     }
 
 }
