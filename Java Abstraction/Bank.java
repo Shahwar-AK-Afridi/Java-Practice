@@ -18,6 +18,8 @@ public class Main{
         CurrentAccount c1 = new CurrentAccount();
 
         s1.deposit(9000);
+        s1.deposit(2000);
+        s1.deposit(5000);
         c1.deposit(4000);
 
         System.out.println(s1.getBalance());
@@ -28,6 +30,8 @@ public class Main{
 
         System.out.println(s1.getBalance());
         System.out.println(c1.getBalance());
+
+        s1.generateReport();
         
     }
 }
@@ -35,7 +39,7 @@ public class Main{
 abstract class BankAccount{
 
     private double balance;
-    private ArrayList<Double> transactions;
+    private ArrayList<String> transactions;
 
     public abstract void deposit(double newAmount);
     public abstract void withDraw(double deductAmount);
@@ -43,14 +47,22 @@ abstract class BankAccount{
     public BankAccount(){
 
         this.balance = 0.0;
-        this.transactions = new ArrayList<Double>();
+        this.transactions = new ArrayList<String>();
     }
     
     //Copy Constructor
     public BankAccount(BankAccount other){
 
-        this.balance = other.balance;
+        if(other == null){
+
+            this.balance = 0.0;
+            this.transactions = new ArrayList<>();
         
+        }else{
+
+            this.balance = other.balance;
+            this.transactions = new ArrayList<>(other.transactions);
+        }
     }
 
     public double getBalance(){
@@ -63,23 +75,32 @@ abstract class BankAccount{
         this.balance = deductAmount;
     }
 
-    public ArrayList getTransactions(){
+    public ArrayList<String> getTransactions(){
 
         return new ArrayList<>(this.transactions);
     }
 
-    public void recordTransactions(double newTransaction){
+    public void recordTransactions(String newTransaction){
 
-        if(newTransaction < 0){
+        this.transactions.add(newTransaction);
+        
+    }
 
-            System.out.println("Invalid Amount");
-            return;
-        
-        }else{
-            
-            this.transactions.add(newTransaction);
-        
+    public void generateReport(){
+
+        System.out.println("--- Monthly Bank Statement ---");
+    
+        if (this.transactions.isEmpty()) {
+            System.out.println("No transactions recorded this month.");
+        } else {
+            for (String record : this.transactions) {
+                System.out.println(record);
+            }
         }
+    
+        System.out.println("------------------------------");
+        System.out.println("Closing Balance: %.2f".formatted(this.balance));
+        System.out.println("------------------------------");
     }
 
 }
@@ -107,13 +128,16 @@ class SavingsAccount extends BankAccount{
 
         double newBalance = this.getBalance() + newAmount;
         this.setBalance(newBalance);
+        
+        String record = "Deposit: %.2f || Total Balance: %.2f".formatted(newAmount, this.getBalance());
+        this.recordTransactions(record);
 
     }
 
     @Override
     public void withDraw(double deductAmount){
 
-        if(deductAmount < 0){
+        if(deductAmount <= 0){
 
             System.out.println("Invalid Amount");
             return;
@@ -134,6 +158,9 @@ class SavingsAccount extends BankAccount{
         }else{
             
             this.setBalance(diffAmount);
+
+            String record = "Withdraw: %.2f || Total Balance: %.2f".formatted(deductAmount, this.getBalance());
+            this.recordTransactions(record);
         }
     }
 }
@@ -164,12 +191,15 @@ class CurrentAccount extends BankAccount{
 
         double newBalance = this.getBalance() + newAmount;
         this.setBalance(newBalance);
+        
+        String record = "Deposit: %.2f || Total Balance: %.2f".formatted(newAmount, this.getBalance());
+        this.recordTransactions(record);
     }
 
     @Override
     public void withDraw(double deductAmount){
 
-        if(deductAmount < 0){
+        if(deductAmount <= 0){
 
             System.out.println("Invalid Amount");
             return;
@@ -185,6 +215,9 @@ class CurrentAccount extends BankAccount{
         }else{
 
             this.setBalance(diffAmount);
+            
+            String record = "Withdraw: %.2f || Total Balance: %.2f".formatted(deductAmount, this.getBalance());
+        this.recordTransactions(record);
         
         }
     }
