@@ -17,21 +17,36 @@ public class Main{
         SavingsAccount s1 = new SavingsAccount();
         CurrentAccount c1 = new CurrentAccount();
 
+        // Deposits
         s1.deposit(9000);
         s1.deposit(2000);
         s1.deposit(5000);
         c1.deposit(4000);
 
-        System.out.println(s1.getBalance());
-        System.out.println(c1.getBalance());
+        System.out.println("Savings Balance: " + s1.getBalance());
+        System.out.println("Current Balance: " + c1.getBalance());
 
-        s1.withDraw(8950);
-        c1.withDraw(9001);
+        // Withdrawals & Rule Checks
+        s1.withDraw(8950);  // Allowed: leaves 7050.0 (above 100.0 min)
+        s1.withDraw(7000);  // Blocked: would leave 50.0 (below 100.0 min)
+        c1.withDraw(9001);  // Blocked: exceeds 5000 overdraft limit
+        c1.withDraw(6000);  // Allowed: leaves -2000.0 (within 5000 overdraft limit)
 
-        System.out.println(s1.getBalance());
-        System.out.println(c1.getBalance());
+        // Interest Calculation
+        System.out.println("Calculated Interest on s1 (5%): " + s1.calculateInterest());
 
+        // Copy Constructor Test
+        SavingsAccount s2 = new SavingsAccount(s1);
+        s2.deposit(1000); // Should only affect s2, not s1
+
+        System.out.println("\n--- Original Savings Account (s1) ---");
         s1.generateReport();
+
+        System.out.println("\n--- Copied Savings Account (s2) ---");
+        s2.generateReport();
+
+        System.out.println("\n--- Current Account (c1) ---");
+        c1.generateReport();
         
     }
 }
@@ -107,6 +122,13 @@ abstract class BankAccount{
 
 class SavingsAccount extends BankAccount{
 
+    public static final double INTEREST_RATE;
+
+    static{
+
+        INTEREST_RATE = 5.0;
+    }
+
     public SavingsAccount(){
 
         super();
@@ -162,6 +184,12 @@ class SavingsAccount extends BankAccount{
             String record = "Withdraw: %.2f || Total Balance: %.2f".formatted(deductAmount, this.getBalance());
             this.recordTransactions(record);
         }
+    }
+
+    public double calculateInterest(){
+
+        double amount = this.getBalance() * (SavingsAccount.INTEREST_RATE/100);
+        return amount;
     }
 }
 
