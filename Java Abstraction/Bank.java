@@ -47,8 +47,6 @@ abstract class BankAccount{
     //Copy Constructor
     public BankAccount(BankAccount other){
 
-        //Constructor Chaining
-        this();
         this.balance = other.balance;
         
     }
@@ -61,12 +59,6 @@ abstract class BankAccount{
     public void setBalance(double deductAmount){
 
         this.balance = deductAmount;
-    }
-
-    public String generateMonthlyStatement(){
-
-
-        return "acv";
     }
 
 }
@@ -86,7 +78,7 @@ class SavingsAccount extends BankAccount{
     @Override
     public void deposit(double newAmount){
 
-        if(newAmount < 0){
+        if(newAmount <= 0){
 
             System.out.println("Invalid Amount");
             return;
@@ -143,7 +135,7 @@ class CurrentAccount extends BankAccount{
     @Override
     public void deposit(double newAmount){
 
-        if(newAmount < 0){
+        if(newAmount <= 0){
 
             System.out.println("Invalid Amount");
             return;
