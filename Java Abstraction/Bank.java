@@ -85,7 +85,7 @@ abstract class BankAccount{
         return this.balance;
     }
 
-    public void setBalance(double deductAmount){
+    protected void setBalance(double deductAmount){
 
         this.balance = deductAmount;
     }
@@ -95,7 +95,7 @@ abstract class BankAccount{
         return new ArrayList<>(this.transactions);
     }
 
-    public void recordTransactions(String newTransaction){
+    protected void recordTransactions(String newTransaction){
 
         this.transactions.add(newTransaction);
         
@@ -118,15 +118,32 @@ abstract class BankAccount{
         System.out.println("------------------------------");
     }
 
+    protected void processDeposit(double amount){
+    
+        if(amount <= 0){
+            System.out.println("Invalid Amount");
+            return;
+        }
+    
+        this.balance += amount;
+    
+        recordTransactions(
+            "Deposit: %.2f || Total Balance: %.2f"
+            .formatted(amount, this.balance)
+        );
+    }
+
 }
 
 class SavingsAccount extends BankAccount{
 
     public static final double INTEREST_RATE;
+    private static final double MINIMUM_BALANCE;
 
     static{
 
         INTEREST_RATE = 5.0;
+        MINIMUM_BALANCE = 100.0;
     }
 
     public SavingsAccount(){
@@ -142,17 +159,7 @@ class SavingsAccount extends BankAccount{
     @Override
     public void deposit(double newAmount){
 
-        if(newAmount <= 0){
-
-            System.out.println("Invalid Amount");
-            return;
-        }
-
-        double newBalance = this.getBalance() + newAmount;
-        this.setBalance(newBalance);
-        
-        String record = "Deposit: %.2f || Total Balance: %.2f".formatted(newAmount, this.getBalance());
-        this.recordTransactions(record);
+         super.processDeposit(newAmount);
 
     }
 
@@ -173,7 +180,7 @@ class SavingsAccount extends BankAccount{
             return;
         }
 
-        if(diffAmount < 100.0){
+        if(diffAmount < SavingsAccount.MINIMUM_BALANCE ){
 
             System.out.println("Sorry Low Balance");
         
@@ -211,17 +218,7 @@ class CurrentAccount extends BankAccount{
     @Override
     public void deposit(double newAmount){
 
-        if(newAmount <= 0){
-
-            System.out.println("Invalid Amount");
-            return;
-        }
-
-        double newBalance = this.getBalance() + newAmount;
-        this.setBalance(newBalance);
-        
-        String record = "Deposit: %.2f || Total Balance: %.2f".formatted(newAmount, this.getBalance());
-        this.recordTransactions(record);
+        super.processDeposit(newAmount);
     }
 
     @Override
