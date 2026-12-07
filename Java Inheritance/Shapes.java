@@ -27,16 +27,29 @@ public class Main{
         Point p1 = new Point(1, 1);
         Point p2 = new Point(15, 20);
 
-        c1.checkPoint(p1);
-        c1.checkPoint(p2);
+        ShapePrinter printer = new ShapePrinter();
+
+        printer.printPointStatus(c1.containsPoint(p1));
+        printer.printPointStatus(c1.containsPoint(p2));
+
+        printer.printShapeDetails(c1);
 
         // Test rotation
         c1.rotate(45);
+        printer.printRotationStatus(c1);
+
         c1.rotate(180);
+        printer.printRotationStatus(c1);
+
+        System.out.println("Testing Triangle----------");
+        Triangle t1 = new Triangle(10,4);
+        printer.printShapeDetails(t1);
+
+        t1.scale(2);
+        printer.printShapeDetails(t1);
 
         Circle c2 = new Circle(10,5,9);
         System.out.println("Is Overlapping: "+c1.isOverlapping(c2));
-        System.out.println("Is Overlapping: "+c1.isOverlapping());
 
         System.out.println("Old Radius: " + c1.getRadius());
         System.out.println("Old Area: " + c1.getArea());
@@ -83,6 +96,7 @@ public class Main{
         objects.add(c4);
         objects.add(r1);
         objects.add(s1);
+        objects.add(t1);
 
         for(Shape obj: objects){
 
@@ -115,6 +129,8 @@ public class Main{
     
         System.out.println(c6.equals(c7));               // true
         System.out.println(c6.hashCode() == c7.hashCode()); // true
+
+    
     }
     
 }
@@ -148,7 +164,6 @@ abstract class Shape{
     public void rotate(double newAngle){
 
         this.setRotateAngle(this.rotateAngle + newAngle);
-        System.out.println("Shape rotated by " + newAngle + " degrees. Current angle: " + this.rotateAngle + "°");
     }
 }
 
@@ -235,29 +250,7 @@ class Circle extends Shape implements Movable, Scalable{
         double totalPerimeter = 2 * PI * this.radius;
         return totalPerimeter;
     }
-
-    public void checkPoint(Point p){
-
-        if(p != null){
-            
-            double dx = p.getX() - this.center.getX();
-            double dy = p.getY() - this.center.getY();
-            double distance = Math.sqrt((dx*dx) +(dy*dy));
-            
-        if(distance <= this.radius){
-
-            System.out.println("Inside Circle");
-        
-        }else{
-
-                System.out.println("Outside Circle");
-        }
-            
-        }else {
-            System.out.println("Invalid point.");
-    }
-    }
-
+    
     public boolean containsPoint(Point p){
 
         if(p != null){
@@ -286,7 +279,7 @@ class Circle extends Shape implements Movable, Scalable{
     public void rotate(double angle) {
     
         super.setRotateAngle(super.getRotateAngle() + angle);
-        System.out.println("Circle rotated by " + angle + " degrees (Total: " + super.getRotateAngle() + "°). Appearance stays the same due to symmetry.");
+        
     }
 
     public boolean isOverlapping(Circle c1){
@@ -313,12 +306,6 @@ class Circle extends Shape implements Movable, Scalable{
             System.out.println("Please Send correct circle object");
             return false;
         }
-    }
-
-    public boolean isOverlapping(){
-
-            System.out.println("Please Send correct circle object");
-            return false;
     }
 
     /**Returns distance between two circle centers**/
@@ -356,11 +343,7 @@ class Circle extends Shape implements Movable, Scalable{
         if(factor > 0){
 
             this.radius *=  factor;
-            System.out.println("Circle scaled by factor: "+factor);
         
-        }else{
-
-            System.out.println("Warning! Scale must be greater than 0");
         }
         
     }
@@ -466,11 +449,7 @@ class Rectangle extends Shape implements Movable, Scalable{
 
             this.width *=  factor;
             this.height *=  factor;
-            System.out.println("Rectangle scaled by factor: "+factor);
         
-        }else{
-
-            System.out.println("Warning! Scale must be greater than 0");
         }
         
     }
@@ -546,6 +525,98 @@ class Square extends Rectangle{
         
     }
 }
+class Triangle extends Shape {
+
+    private double base;
+    private double height;
+
+    public Triangle(double base, double height) {
+
+        if (base > 0 && height > 0) {
+            this.base = base;
+            this.height = height;
+        } else {
+            this.base = 1;
+            this.height = 1;
+        }
+    }
+
+    // Copy Constructor
+    public Triangle(Triangle other) {
+
+        this(other.base, other.height);
+        this.setRotateAngle(other.getRotateAngle());
+    }
+
+    @Override
+    public double getArea() {
+
+        double area = 0.5 * this.base * this.height;
+        return area;
+    }
+
+    @Override
+    public double getPerimeter() {
+
+        double hypotenuse = Math.sqrt(
+            (this.base * this.base) +
+            (this.height * this.height)
+        );
+
+        double perimeter = this.base + this.height + hypotenuse;
+
+        return perimeter;
+    }
+
+    @Override
+    public void scale(double factor) {
+
+        if (factor > 0) {
+
+            this.base *= factor;
+            this.height *= factor;
+        }
+    }
+}
+class ShapePrinter{
+
+    public void printPointStatus(boolean inside){
+
+        if(inside){
+
+            System.out.println("Inside Circle");
+        
+        }else{
+
+            System.out.println("Outside Circle");
+        }
+        
+    }
+
+    public void printShapeDetails(Shape shape) {
+
+        System.out.println("Area: " + shape.getArea());
+        System.out.println("Perimeter: " + shape.getPerimeter());
+    }
+
+    public void printRotationStatus(Shape shape) {
+
+        System.out.println(
+        "Current Rotation: " + shape.getRotateAngle() + " degrees"
+        );
+    }
+    
+}
+
+class ShapeProcessor{
+
+        public void processShape(Shape shape){
+
+
+            
+        }    
+}
+
 class Point{
 
     private double x;
