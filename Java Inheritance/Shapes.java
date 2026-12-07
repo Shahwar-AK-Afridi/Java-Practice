@@ -130,7 +130,26 @@ public class Main{
         System.out.println(c6.equals(c7));               // true
         System.out.println(c6.hashCode() == c7.hashCode()); // true
 
-    
+        ShapeProcessor processor = new ShapeProcessor();
+
+        processor.processShape(new Circle(5));
+
+        processor.processShape(new Rectangle(4, 6, new Point(0, 0)));
+
+        processor.processShape(new Square(5, new Point(0, 0)));
+
+        processor.processShape(new Triangle(3, 4));
+
+        // First implementation: Area and Perimeter
+        ShapeReport report1 = new ShapeReport(new ShapePrinter());
+
+        report1.generateReport(new Circle(5));
+
+
+        // Second implementation: Area only
+        ShapeReport report2 = new ShapeReport(new AreaOnlyOutput());
+
+        report2.generateReport(new Circle(5));
     }
     
 }
@@ -147,8 +166,6 @@ abstract class Shape{
     public abstract double getArea();
 
     public abstract double getPerimeter();
-
-    public abstract void scale(double factor);
     
     public double getRotateAngle(){
 
@@ -525,7 +542,7 @@ class Square extends Rectangle{
         
     }
 }
-class Triangle extends Shape {
+class Triangle extends Shape implements Scalable{
 
     private double base;
     private double height;
@@ -578,7 +595,8 @@ class Triangle extends Shape {
         }
     }
 }
-class ShapePrinter{
+//Witnessing SRP
+class ShapePrinter implements ShapeOutput{
 
     public void printPointStatus(boolean inside){
 
@@ -608,11 +626,45 @@ class ShapePrinter{
     
 }
 
+class AreaOnlyOutput implements ShapeOutput{
+
+    @Override
+    public void printShapeDetails(Shape shape){
+
+        System.out.println("Area: "+ shape.getArea());
+    }
+
+    
+}
+
+class ShapeReport{
+
+    private final ShapeOutput output;
+
+    public ShapeReport(ShapeOutput output){
+
+        this.output = output;
+    }
+
+    public void generateReport(Shape shape){
+
+        this.output.printShapeDetails(shape);
+    }
+
+    
+}
+
+
+//Witnessing LSP.
 class ShapeProcessor{
 
-        public void processShape(Shape shape){
+        public <T extends Shape & Scalable> void processShape(T shape){
 
-
+            double area = shape.getArea();
+            System.out.println("Old Area: "+area);
+            shape.scale(2);
+            double newArea = shape.getArea();
+            System.out.println("New Area: "+newArea);
             
         }    
 }
@@ -660,4 +712,10 @@ interface Movable {
 
 interface Scalable {
     void scale(double factor);
+}
+
+//This interface defines a contract for displaying shape information.
+interface ShapeOutput{
+
+    void printShapeDetails(Shape shape);
 }
