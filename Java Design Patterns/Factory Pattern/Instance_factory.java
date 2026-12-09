@@ -24,7 +24,7 @@ public class Main{
         System.out.println("Perimeter: "+t1.calculatePerimeter());
         System.out.println("Is Equilateral: "+t1.isEquilateral());
 
-        /*-------------------------Simple Factory-------------------------*/
+        /*-------------------------Instance Factory-------------------------*/
         ShapeFactory factory = new ShapeFactory();
 
         Shape s1 = factory.createShape("CIRCLE", 10, 0);
@@ -35,7 +35,7 @@ public class Main{
         
         Shape s3 = factory.createShape("SPHERE", 5, 0);
         System.out.println("Sphere Area:"+ s3.calculateArea());
-        /*-------------------------Simple Factory-------------------------*/
+        /*-------------------------Instance Factory-------------------------*/
         
     }
     
@@ -57,7 +57,7 @@ abstract class Shape{
     }
     
 }
-/*-------------------------Simple Factory-------------------------*/
+/*-------------------------Instance Factory-------------------------*/
 class ShapeFactory{
 
     public ShapeFactory(){
@@ -86,7 +86,7 @@ class ShapeFactory{
     }
     
 }
-/*-------------------------Simple Factory-------------------------*/
+/*-------------------------Instance Factory-------------------------*/
 
 class Circle extends Shape{
 
